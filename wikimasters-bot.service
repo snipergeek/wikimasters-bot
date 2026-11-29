@@ -1,0 +1,28 @@
+# Service systemd : garde le bot allumé en permanence sur le serveur.
+#
+# 1. Adapte les chemins et l'utilisateur ci-dessous (User=, WorkingDirectory=).
+# 2. Installe le service :
+#      sudo cp wikimasters-bot.service /etc/systemd/system/
+#      sudo systemctl daemon-reload
+#      sudo systemctl enable --now wikimasters-bot
+# 3. Voir les logs :
+#      journalctl -u wikimasters-bot -f
+
+[Unit]
+Description=Bot Discord WikiMasters (alertes de ventes)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/wikimasters-bot
+ExecStart=/home/ubuntu/wikimasters-bot/.venv/bin/python /home/ubuntu/wikimasters-bot/bot.py
+Restart=always
+RestartSec=10
+# Arrêt propre lors d'un redémarrage du serveur
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
